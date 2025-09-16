@@ -1,6 +1,7 @@
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { searchMovies } from "../services/api";
+import SearchBar from "../components/SearchBar";
 import MovieCard from "../components/MovieCard";
 import Pagination from "../components/Pagination";
 import Loading from "../components/Loading";
@@ -17,25 +18,38 @@ export default function SearchPage() {
     if (!query) return;
 
     setLoading(true);
+    setError("");
+
     searchMovies(query, page)
-      .then(data => {
+      .then((data) => {
         setMovies(data.results);
         setTotalPages(data.total_pages);
-        setError("");
       })
-      .catch(err => setError(err.message))
+      .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, [query, page]);
 
   return (
     <div>
-      <SearchBar onSearch={setQuery} />
+      <h1>Buscar Filmes</h1>
+      <SearchBar onSearch={(term) => { setQuery(term); setPage(1); }} />
+      
       {loading && <Loading />}
       {error && <p>{error}</p>}
+      
       <div className="movies-grid">
-        {movies.map(movie => <MovieCard key={movie.id} movie={movie} />)}
+        {movies.map((movie) => (
+          <MovieCard key={movie.id} movie={movie} />
+        ))}
       </div>
-      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+
+      {movies.length > 0 && (
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+        />
+      )}
     </div>
   );
 }
